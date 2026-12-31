@@ -4,7 +4,14 @@ const styles=[
  'Solar ffeadb b33e11','Freight 15222a ffb75c','Laptop e3e6ff 4032aa','Wave 050409 97aaff',
  'Wild ddf2fd 036185','Bookshop 19120e f9cb82','Smoothie ffbaca 871038','Jack 311269 f0de56'
 ].map(s=>s.split(' '))
-styles.forEach(([name],i)=>theme.add(new Option('Scene '+String(i+1).padStart(2,'0')+' / '+name,i)))
+// Each pair complements the original palette in the opposite light mode.
+const alternate=[
+ 'edf8dd 395d06','211910 ffa978','211806 ffd663','071e1c 80efc7',
+ '24151b ffabca','f6f6f6 191919','edf1ff 184aac','e7f4e9 1b5c32',
+ '291811 ffaa78','e6f1f7 884409','181530 b7baff','f0efff 4039a1',
+ '062032 83daff','fff3dc 774621','300f20 ff9bc9','f6efff 6423a0'
+].map(pair=>pair.split(' '))
+let paletteIndex=0,night=matchMedia('(prefers-color-scheme: dark)').matches,accentColor
 let mode=0,color,x=0,y=0
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 // The scene receives only numeric scores.
@@ -21,7 +28,7 @@ function setSceneScores(next){
  target=next?next.total/12:0
  desiredCohesion=next?next.advanced/4:.85
  desiredDensity=next ? .42+.58*Math.max(0,next.simple)/7 : 1
- color=next?signal(target):'#'+styles[mode][2]
+ color=next?signal(target):accentColor
  document.documentElement.style.setProperty('--signal',color)
  for(const [key,max] of [['simple',7],['advanced',4]]){
   $('#'+key+'Bar').style.setProperty('--bar-color',next?signal(next[key]/max):color)
@@ -51,31 +58,50 @@ function drawGauge(){
  }
  ctx.globalAlpha=1
 }
+const sceneKey='thikkpass-v2-scene'
 function scene(){
- mode=theme.selectedIndex
-
- const [name,bg,accent]=styles[mode]
- color='#'+accent
+ const [name,original,accent]=styles[paletteIndex]
+ const [bg,ink]=night===(original[0]<'a')?[original,accent]:alternate[paletteIndex]
+ accentColor='#'+ink
  const root=document.documentElement.style
  root.setProperty('--bg','#'+bg)
- root.setProperty('--accent',color)
- document.body.classList.toggle('light',bg[0]>'9')
- root.setProperty('--ink',bg[0]>'9'?'#161419':'#fafafa')
+ root.setProperty('--accent',accentColor)
+ root.setProperty('--ink',night?'#fafafa':'#161419')
+ document.body.classList.toggle('light',!night)
+ $('#night').setAttribute('aria-checked',String(night))
+ $('#night').title=night?'Switch to day':'Switch to night'
+ $('#shuffle').title=styles[mode][0]+' shape · '+name+' palette'
+ try{
+  sessionStorage.setItem(sceneKey,String(mode))
+  sessionStorage.setItem('v2-palette',String(paletteIndex))
+ }catch{}
  setSceneScores(scores)
 }
-const sceneKey='thikkpass-v2-scene'
-function rememberScene(){
- try{sessionStorage.setItem(sceneKey,String(theme.selectedIndex))}catch{}
-}
-function readScene(){
- let previous=-1
- try{previous=Number(sessionStorage.getItem(sceneKey)??-1)}catch{}
+function randomOther(previous){
  const choices=styles.map((_,i)=>i).filter(i=>i!==previous)
- theme.selectedIndex=choices[Math.floor(Math.random()*choices.length)]
- rememberScene()
+ return choices[Math.floor(Math.random()*choices.length)]
+}
+function shuffle(){
+ mode=randomOther(mode)
+ paletteIndex=randomOther(paletteIndex)
  scene()
 }
-theme.onchange=()=>{rememberScene();scene()}
+function readScene(){
+ mode=paletteIndex=-1
+ try{
+  mode=Number(sessionStorage.getItem(sceneKey)??-1)
+  paletteIndex=Number(sessionStorage.getItem('v2-palette')??-1)
+  const saved=localStorage.getItem('thikkpass-v2-night')
+  if(saved!==null) night=saved==='true'
+ }catch{}
+ shuffle()
+}
+$('#shuffle').onclick=shuffle
+$('#night').onclick=()=>{
+ night=!night
+ try{localStorage.setItem('thikkpass-v2-night',String(night))}catch{}
+ scene()
+}
 window.addEventListener('pointermove',event=>{
  if(reduced.matches)return
  x=event.clientX/innerWidth-.5
@@ -83,7 +109,7 @@ window.addEventListener('pointermove',event=>{
 },{passive:true,capture:true})
 function draw(t){
  ctx.clearRect(0,0,960,960)
- ctx.fillStyle=color
+ ctx.fillStyle=accentColor
  const tau=Math.PI*2, sin=Math.sin,cos=Math.cos
  const h=.45*sin(t*.45)+x*1.6,k=.48+y*1.6+.18*cos(t)
  const jitter=scores?56*(1-cohesion):0

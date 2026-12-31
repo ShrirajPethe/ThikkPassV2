@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s)
-const field=$('#entry'), theme=$('#theme'), canvas=$('canvas'), ctx=canvas.getContext('2d')
+const field=$('#entry'), canvas=$('canvas'), ctx=canvas.getContext('2d')
 const modal=$('dialog'), content=$('#content')
 const scenarios=[
  ['Online · 100/hour','online_throttling_100_per_hour'],
