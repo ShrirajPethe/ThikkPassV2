@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Th!kkPASS V2 — Password strength checker</title>
+<link rel="stylesheet" href="style.css"><body>
+<header><div class="brand" aria-label="ThikkPass version 2"><b>Th!kk</b>PASS<span><b>V</b>2</span></div><select id="theme" aria-label="Visual scene"></select></header>
+<main><section><h1>Password strength</h1>
+<p id="proxy">Use a made-up password as a proxy for your real one.</p>
+<div class="entry"><input id="entry" aria-describedby="proxy" type="password" aria-label="Sample password" placeholder="Try a sample password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="reveal" aria-pressed="false" aria-label="Show password">Show</button><button id="clear">Clear</button></div>
+<div class="scores">
+<div><div class="line">Simple <strong><span id="simple">0</span><small> / 7</small></strong></div><div id="simpleBar" class="bar"></div><span id="simpleLabel"></span></div>
+<div><div class="line">Advanced <strong><span id="advanced">0</span><small> / 4</small></strong></div><div id="advancedBar" class="bar"></div><span id="advancedLabel"></span></div>
+</div></section>
+<aside><canvas width="960" height="960" aria-hidden="true"></canvas><div><small>Combined score</small><div id="total"><span id="score">0</span><small> / 12</small></div><div id="status" role="status"></div></div></aside></main>
+<section class="summary"><div><small>Feedback</small><div id="tip"></div></div>
+<div><small>Estimated guess time</small><div id="range"></div></div>
+<button id="details" class="primary">Detailed results ↗</button></section>
+<footer><span>Local check · <a href="https://github.com/dropbox/zxcvbn" rel="noreferrer">zxcvbn 4.4.2</a></span>
+<button id="colors">Color breakdown</button></footer>
+<dialog aria-labelledby="heading"><form method="dialog"><h2 id="heading"></h2><button>Close ✕</button></form>
+<div id="content"></div></dialog><script src="zxcvbn.js"></script><script src="app.js"></script><script src="scenes.js"></script></body></html>

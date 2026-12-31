@@ -1,0 +1,64 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as p:
+ b=p.chromium.launch(channel='chrome')
+ page=b.new_page(reduced_motion='reduce')
+ errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ page.on('request',lambda r:errors.append(r.url) if not r.url.startswith('file:') else None)
+ page.goto(Path('index.html').resolve().as_uri())
+ page.set_default_timeout(2500)
+ page.evaluate('document.fonts.ready')
+ assert page.evaluate("[...document.fonts].some(f=>f.family==='Inter' && f.status==='loaded')")
+ assert page.inner_text('.brand')=='Th!kkPASSV2'
+ page.fill('#entry','Example!23456')
+ assert not errors,errors
+ for w,h in [(1280,720),(375,667),(390,844),(1024,768),(360,640)]:
+  page.set_viewport_size(dict(width=w,height=h))
+  if w in (1280,375): page.screenshot(path='preview.png' if w==1280 else 'mobile.png')
+  for i in range(16):
+   page.select_option('#theme',str(i))
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth && document.documentElement.scrollHeight<=innerHeight'),(w,i,page.evaluate('document.documentElement.scrollHeight'))
+ assert page.inner_text('#score')=='5.8'
+ page.click('#details')
+ assert 'Example' not in page.inner_text('dialog')
+ page.click('#content button')
+ assert 'Example' in page.inner_text('dialog')
+ page.keyboard.press('Escape')
+ page.click('#colors')
+ assert not page.text_content('#preview')
+ page.click('#content button')
+ assert page.text_content('#preview')=='Example!23456'
+ page.keyboard.press('Escape')
+ assert not page.locator('#research,#study').count()
+ assert page.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily.includes('Inter')")
+ page.click('#reveal')
+ assert page.get_attribute('#entry','type')=='text'
+ page.fill('#entry','x'*101)
+ assert page.get_attribute('#entry','type')=='password'
+ assert 'No score' in page.inner_text('#status')
+ page.click('#clear')
+ assert not page.input_value('#entry')
+ for i in range(16):
+  page.select_option('#theme',str(i))
+  colors=set()
+  for sample,level in [('a','Weak'),('Example!23456','Moderate'),('Tonic7!Pear','Strong'),('Jade+4_purple?Sky#7','Very strong')]:
+   page.fill('#entry',sample)
+   assert page.inner_text('#status')==level
+   colors.add(page.evaluate('color'))
+   assert page.evaluate('progress===target && density===desiredDensity && cohesion===desiredCohesion')
+  assert len(colors)==4
+ page.click('#clear')
+ assert page.evaluate('scores===null && progress===0')
+ page.emulate_media(reduced_motion='no-preference')
+ page.locator('#entry').press_sequentially('Tonic7!Pear')
+ page.wait_for_timeout(900)
+ assert page.evaluate('phase>0 && Math.abs(progress-target)<.01')
+ page.emulate_media(reduced_motion='reduce')
+ page.wait_for_timeout(150)
+ assert page.evaluate('progress===target')
+ frozen=page.evaluate('phase')
+ page.wait_for_timeout(150)
+ assert page.evaluate('phase')==frozen
+ assert not errors,errors
+ print('OK')
