@@ -6,8 +6,9 @@
 <link rel="stylesheet" href="style.css"><body>
 <header><div class="brand" aria-label="ThikkPass version 2"><b>Th!kk</b>PASS<span><b>V</b>2</span></div><select id="theme" aria-label="Visual scene"></select></header>
 <main><section><h1>Password strength</h1>
-<p id="proxy">Use a made-up password as a proxy for your real one.</p>
-<div class="entry"><input id="entry" aria-describedby="proxy" type="password" aria-label="Sample password" placeholder="Try a sample password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<!-- Copied checkers may capture real passwords. Keep this warning beside the input. -->
+<p id="proxy">Fake copies can steal passwords. Use an unrelated, made-up example.</p>
+<div class="entry"><div class="sample"><input id="entry" aria-describedby="proxy" type="password" aria-label="Sample password" placeholder="Try a sample password" autocomplete="off" autocapitalize="off" spellcheck="false"><div id="paint" aria-hidden="true" hidden></div></div>
 <button id="reveal" aria-pressed="false" aria-label="Show password">Show</button><button id="clear">Clear</button></div>
 <div class="scores">
 <div><div class="line">Simple <strong><span id="simple">0</span><small> / 7</small></strong></div><div id="simpleBar" class="bar"></div><span id="simpleLabel"></span></div>
@@ -20,4 +21,4 @@
 <footer><span>Local check · <a href="https://github.com/dropbox/zxcvbn" rel="noreferrer">zxcvbn 4.4.2</a></span>
 <button id="colors">Color breakdown</button></footer>
 <dialog aria-labelledby="heading"><form method="dialog"><h2 id="heading"></h2><button>Close ✕</button></form>
-<div id="content"></div></dialog><script src="zxcvbn.js"></script><script src="app.js"></script><script src="scenes.js"></script></body></html>
+<div id="content"></div></dialog><script src="zxcvbn.js"></script><script src="app.js"></script><script src="scenes.js"></script><script src="./reminder.js" data-version="v2"></script></body></html>

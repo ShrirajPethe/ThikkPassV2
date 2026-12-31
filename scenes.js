@@ -63,19 +63,24 @@ function scene(){
  root.setProperty('--ink',bg[0]>'9'?'#161419':'#fafafa')
  setSceneScores(scores)
 }
+const sceneKey='thikkpass-v2-scene'
+function rememberScene(){
+ try{sessionStorage.setItem(sceneKey,String(theme.selectedIndex))}catch{}
+}
 function readScene(){
- const i=styles.findIndex(([name])=>name.toLowerCase()===new URLSearchParams(location.search).get('scene'))
- theme.selectedIndex=Math.max(0,i)
+ let previous=-1
+ try{previous=Number(sessionStorage.getItem(sceneKey)??-1)}catch{}
+ const choices=styles.map((_,i)=>i).filter(i=>i!==previous)
+ theme.selectedIndex=choices[Math.floor(Math.random()*choices.length)]
+ rememberScene()
  scene()
 }
-theme.onchange=()=>{
- scene()
- if(location.protocol.startsWith('http')) history.replaceState(null,'','?scene='+styles[mode][0].toLowerCase())
-}
-canvas.onpointermove=e=>{
- x=e.offsetX/canvas.clientWidth-.5
- y=e.offsetY/canvas.clientHeight-.5
-}
+theme.onchange=()=>{rememberScene();scene()}
+window.addEventListener('pointermove',event=>{
+ if(reduced.matches)return
+ x=event.clientX/innerWidth-.5
+ y=event.clientY/innerHeight-.5
+},{passive:true,capture:true})
 function draw(t){
  ctx.clearRect(0,0,960,960)
  ctx.fillStyle=color

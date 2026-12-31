@@ -45,7 +45,20 @@ function evaluateSample(value){
  const total=Math.min(12,Math.max(0,simple+z.score-penalty+bonus))
  return {z,simple,total,advice,feedback:[z.feedback.warning,...z.feedback.suggestions].filter(Boolean)}
 }
+// A malicious copy could record input. Never persist, log or transmit samples.
+function paintSample(preview){
+ for(const c of field.value){
+   add('span',c===' '?'·':c,preview).className=/[a-z]/.test(c)?'lower':/[A-Z]/.test(c)?'upper':/\d/.test(c)?'number':'symbol'
+  }
+}
+const paint=$('#paint')
+field.onscroll=()=>{paint.scrollLeft=field.scrollLeft}
 function visibility(show){
+ paint.replaceChildren()
+ paint.hidden=!show
+ if(show) paintSample(paint)
+ field.classList.toggle('painted',show)
+ requestAnimationFrame(()=>{paint.scrollLeft=field.scrollLeft})
  field.type=show?'text':'password'
  $('#reveal').textContent=show?'Hide':'Show'
  $('#reveal').setAttribute('aria-pressed',String(show))
@@ -108,9 +121,7 @@ $('#colors').onclick=()=>{
   copy.hidden=!show
   copy.textContent='Copy password'
   button.textContent=show?'Hide password':'Show password'
-  if(show) for(const c of field.value){
-   add('span',c===' '?'·':c,preview).className=/[a-z]/.test(c)?'lower':/[A-Z]/.test(c)?'upper':/\d/.test(c)?'number':'symbol'
-  }
+  if(show) paintSample(preview)
  }
  copy.onclick=async()=>{
   try{await navigator.clipboard.writeText(field.value);copy.textContent='Copied'}

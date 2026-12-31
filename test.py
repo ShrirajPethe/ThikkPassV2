@@ -11,6 +11,16 @@ with sync_playwright() as p:
  page.evaluate('document.fonts.ready')
  assert page.evaluate("[...document.fonts].some(f=>f.family==='Inter' && f.status==='loaded')")
  assert page.inner_text('.brand')=='Th!kkPASSV2'
+ previous=page.locator('#theme').input_value()
+ for visit in range(2,7):
+  page.reload()
+  current=page.locator('#theme').input_value()
+  assert current!=previous
+  previous=current
+  assert page.is_visible('#sampleReminder')==(visit==5)
+  if visit==5:
+   page.click('#sampleReminder button')
+   assert not page.is_visible('#sampleReminder')
  page.fill('#entry','Example!23456')
  assert not errors,errors
  for w,h in [(1280,720),(375,667),(390,844),(1024,768),(360,640)]:
@@ -34,9 +44,13 @@ with sync_playwright() as p:
  assert page.evaluate("getComputedStyle(document.querySelector('h1')).fontFamily.includes('Inter')")
  page.click('#reveal')
  assert page.get_attribute('#entry','type')=='text'
+ assert page.inner_text('#paint')=='Example!23456'
+ assert page.locator('#paint span').evaluate_all('items=>new Set(items.map(el=>el.className)).size')==4
+ page.screenshot(path='preview.png')
  page.fill('#entry','x'*101)
  assert page.get_attribute('#entry','type')=='password'
  assert 'No score' in page.inner_text('#status')
+ assert not page.text_content('#paint')
  page.click('#clear')
  assert not page.input_value('#entry')
  for i in range(16):
@@ -51,6 +65,8 @@ with sync_playwright() as p:
  page.click('#clear')
  assert page.evaluate('scores===null && progress===0')
  page.emulate_media(reduced_motion='no-preference')
+ page.mouse.move(5,5)
+ assert page.evaluate('x<-.4 && y<-.4')
  page.locator('#entry').press_sequentially('Tonic7!Pear')
  page.wait_for_timeout(900)
  assert page.evaluate('phase>0 && Math.abs(progress-target)<.01')

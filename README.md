@@ -6,7 +6,7 @@ Open index.html directly in Chrome. No build or server required. Use invented ex
 
 The main view combines V1’s simple score, zxcvbn’s advanced rating and the custom combined score. Open Detailed results for all suggestions, timing scenarios and pattern data. Matched text and the color breakdown each require an explicit reveal. Copy writes to the system clipboard only when requested.
 
-All 16 scenes share the same responsive layout. Try ?scene=honey or ?scene=shelf. The simple score controls particle density. The advanced score controls how closely the particles follow the shape. The combined score fills a 12-part ring and slows the motion as the score rises. Red, amber, blue and green indicate weak, moderate, strong and very strong ratings. Reduced motion keeps the scene static between input changes.
+All 16 scenes share the same responsive layout. Each load randomly selects a scene, skipping the last choice when session storage is available. Move anywhere on the page to steer it. The simple score controls particle density. The advanced score controls how closely the particles follow the shape. The combined score fills a 12-part ring and slows the motion as the score rises. Red, amber, blue and green indicate weak, moderate, strong and very strong ratings. Reduced motion keeps the scene static between input changes.
 
 The Inter variable font is bundled from @fontsource-variable/inter 6.0.2 under the SIL Open Font License. See OFL-Inter.txt. LICENSE.txt covers zxcvbn 4.4.2.
 
