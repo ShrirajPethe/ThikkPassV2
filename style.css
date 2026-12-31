@@ -123,3 +123,15 @@ main>section,.scores>div,.entry{min-width:0}
 #choices span{color:var(--accent);font-size:13px}
 #auto{border-top:1px solid var(--line)}
 @media(max-width:390px){#shuffle svg{display:none}.brand{font-size:22px}#choices{right:-55px}}
+
+.summary:has(#details:enabled) :is(small,#tip,#range){
+ color:var(--signal);
+ text-shadow:0 0 10px color-mix(in srgb,currentColor 40%,transparent);
+}
+.summary small,#range{font-weight:600}
+.light .summary:has(#details:enabled) :is(small,#tip,#range){
+ text-shadow:0 0 9px color-mix(in srgb,currentColor 23%,transparent);
+}
+@media(prefers-reduced-motion:no-preference){
+ .summary :is(small,#tip,#range){transition:color .22s,text-shadow .22s}
+}
