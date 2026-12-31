@@ -21,13 +21,30 @@ with sync_playwright() as p:
   if visit==5:
    page.click('#sampleReminder button')
    assert not page.is_visible('#sampleReminder')
+ page.emulate_media(color_scheme='dark')
+ page.wait_for_timeout(150)
+ assert page.evaluate('night && automatic')
+ page.emulate_media(color_scheme='light')
+ page.wait_for_timeout(150)
+ assert page.evaluate('!night')
  page.click('#shuffle')
  assert page.evaluate('mode')!=previous[0] and page.evaluate('paletteIndex')!=previous[1]
  pair=page.evaluate('[mode,paletteIndex]')
  page.click('#night')
  assert page.evaluate('[mode,paletteIndex]')==pair and page.evaluate('night')
  page.reload()
- assert page.evaluate('night')
+ assert page.evaluate('night && !automatic')
+ page.click('#options')
+ before=page.evaluate('[mode,paletteIndex,accentColor]')
+ page.click('#shape')
+ after=page.evaluate('[mode,paletteIndex,accentColor]')
+ assert before[0]!=after[0] and before[1:]==after[1:]
+ page.click('#palette')
+ assert page.evaluate('mode')==after[0] and page.evaluate('accentColor')!=after[2]
+ page.click('#auto')
+ assert page.evaluate('automatic && !night')
+ page.keyboard.press('Escape')
+ assert page.is_hidden('#choices')
  page.fill('#entry','Example!23456')
  assert not errors,errors
  for w,h in [(1280,720),(375,667),(390,844),(1024,768),(360,640)]:

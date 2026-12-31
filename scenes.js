@@ -11,7 +11,8 @@ const alternate=[
  '291811 ffaa78','e6f1f7 884409','181530 b7baff','f0efff 4039a1',
  '062032 83daff','fff3dc 774621','300f20 ff9bc9','f6efff 6423a0'
 ].map(pair=>pair.split(' '))
-let paletteIndex=0,night=matchMedia('(prefers-color-scheme: dark)').matches,accentColor
+const deviceTheme=matchMedia('(prefers-color-scheme: dark)')
+let automatic=true, paletteIndex=0,night=deviceTheme.matches,accentColor
 let mode=0,color,x=0,y=0
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 // The scene receives only numeric scores.
@@ -69,7 +70,12 @@ function scene(){
  root.setProperty('--ink',night?'#fafafa':'#161419')
  document.body.classList.toggle('light',!night)
  $('#night').setAttribute('aria-checked',String(night))
- $('#night').title=night?'Switch to day':'Switch to night'
+ document.documentElement.style.colorScheme=night?'dark':'light'
+ $('#night').title=(night?'Switch to day':'Switch to night')+(automatic?' (following device)':' (manual)')
+ $('#shape span').textContent=styles[mode][0]
+ $('#palette span').textContent=name
+ $('#auto').setAttribute('aria-pressed',String(automatic))
+ $('#auto span').textContent=automatic?'On':'Off'
  $('#shuffle').title=styles[mode][0]+' shape · '+name+' palette'
  try{
   sessionStorage.setItem(sceneKey,String(mode))
@@ -92,16 +98,37 @@ function readScene(){
   mode=Number(sessionStorage.getItem(sceneKey)??-1)
   paletteIndex=Number(sessionStorage.getItem('v2-palette')??-1)
   const saved=localStorage.getItem('thikkpass-v2-night')
-  if(saved!==null) night=saved==='true'
+  if(saved!==null){automatic=false;night=saved==='true'}
  }catch{}
  shuffle()
 }
 $('#shuffle').onclick=shuffle
-$('#night').onclick=()=>{
- night=!night
- try{localStorage.setItem('thikkpass-v2-night',String(night))}catch{}
+function setTheme(follow,manual){
+ automatic=follow
+ night=follow?deviceTheme.matches:manual
+ try{
+  if(follow) localStorage.removeItem('thikkpass-v2-night')
+  else localStorage.setItem('thikkpass-v2-night',String(night))
+ }catch{}
  scene()
 }
+$('#night').onclick=()=>setTheme(false,!night)
+$('#auto').onclick=()=>setTheme(!automatic,night)
+deviceTheme.addEventListener('change',()=>{
+ if(automatic){night=deviceTheme.matches;scene()}
+})
+$('#shape').onclick=()=>{mode=randomOther(mode);scene()}
+$('#palette').onclick=()=>{paletteIndex=randomOther(paletteIndex);scene()}
+function options(open){
+ $('#choices').hidden=!open
+ $('#options').setAttribute('aria-expanded',String(open))
+}
+$('#options').onclick=()=>options($('#choices').hidden)
+document.addEventListener('click',e=>{if(!e.target.closest('.mix'))options(false)})
+document.addEventListener('focusin',e=>{if(!e.target.closest('.mix'))options(false)})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!$('#choices').hidden){options(false);$('#options').focus()}
+})
 window.addEventListener('pointermove',event=>{
  if(reduced.matches)return
  x=event.clientX/innerWidth-.5
