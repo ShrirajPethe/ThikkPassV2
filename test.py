@@ -87,8 +87,10 @@ with sync_playwright() as p:
   for sample,level in [('a','Weak'),('Example!23456','Moderate'),('Tonic7!Pear','Strong'),('Jade+4_purple?Sky#7','Very strong')]:
    page.fill('#entry',sample)
    assert page.inner_text('#status')==level
-   assert page.locator('.summary small,#tip,#range').evaluate_all(
-    "els=>els.length===4 && els.every(el=>getComputedStyle(el).color===getComputedStyle(document.querySelector('#total')).color && getComputedStyle(el).textShadow!=='none')")
+   assert page.locator('.summary small').evaluate_all(
+    "els=>els.length===2 && els.every(el=>getComputedStyle(el).textShadow==='none')")
+   assert page.locator('#tip,#range').evaluate_all(
+    "els=>els.length===2 && els.every(el=>getComputedStyle(el).color===getComputedStyle(document.querySelector('#total')).color && getComputedStyle(el).textShadow!=='none')")
    colors.add(page.evaluate('color'))
    assert page.evaluate('progress===target && density===desiredDensity && cohesion===desiredCohesion')
   assert len(colors)==4
